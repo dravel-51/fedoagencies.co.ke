@@ -1,7 +1,19 @@
-import { Search, Calendar, TrendingUp, Users, BookOpen } from 'lucide-react'
+'use client'
+
+import { useState } from 'react'
+import { Search, Calendar, TrendingUp, Users, BookOpen, LucideIcon } from 'lucide-react'
+
+interface StatItem {
+  icon: LucideIcon;
+  value: string;
+  label: string;
+}
 
 export default function NewsHero() {
-  const stats = [
+  const [searchTerm, setSearchTerm] = useState<string>('')
+  const [selectedCategory, setSelectedCategory] = useState<string>('')
+
+  const stats: StatItem[] = [
     {
       icon: BookOpen,
       value: '200+',
@@ -24,6 +36,32 @@ export default function NewsHero() {
     }
   ]
 
+  const categories: string[] = [
+    'Latest News',
+    'Farming Tips',
+    'Pest Management',
+    'Crop Nutrition',
+    'Market Updates',
+    'Technology',
+    'Success Stories'
+  ]
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    setSearchTerm(e.target.value)
+  }
+
+  const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
+    e.preventDefault()
+    // Handle search logic here
+    console.log('Searching for:', searchTerm)
+  }
+
+  const handleCategoryClick = (category: string): void => {
+    setSelectedCategory(category)
+    // Handle category filter logic here
+    console.log('Selected category:', category)
+  }
+
   return (
     <section className="py-16 bg-gradient-to-br from-green-600 to-blue-700 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -39,35 +77,37 @@ export default function NewsHero() {
 
         {/* Search Bar */}
         <div className="max-w-2xl mx-auto mb-12">
-          <div className="bg-white rounded-xl p-2 shadow-lg">
+          <form onSubmit={handleSearchSubmit} className="bg-white rounded-xl p-2 shadow-lg">
             <div className="flex items-center">
               <Search className="h-5 w-5 text-gray-400 ml-4" />
               <input
                 type="text"
+                value={searchTerm}
+                onChange={handleSearchChange}
                 placeholder="Search articles, farming tips, news, or topics..."
                 className="flex-1 px-4 py-3 text-gray-900 placeholder-gray-500 focus:outline-none"
               />
-              <button className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+              <button 
+                type="submit"
+                className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              >
                 Search
               </button>
             </div>
-          </div>
+          </form>
         </div>
 
         {/* Quick Categories */}
         <div className="flex flex-wrap justify-center gap-4 mb-12">
-          {[
-            'Latest News',
-            'Farming Tips',
-            'Pest Management',
-            'Crop Nutrition',
-            'Market Updates',
-            'Technology',
-            'Success Stories'
-          ].map((category, index) => (
+          {categories.map((category, index) => (
             <button
               key={index}
-              className="px-6 py-2 bg-white/10 backdrop-blur-sm rounded-full text-green-100 hover:bg-white/20 transition-colors"
+              onClick={() => handleCategoryClick(category)}
+              className={`px-6 py-2 backdrop-blur-sm rounded-full transition-colors ${
+                selectedCategory === category
+                  ? 'bg-white/30 text-white'
+                  : 'bg-white/10 text-green-100 hover:bg-white/20'
+              }`}
             >
               {category}
             </button>

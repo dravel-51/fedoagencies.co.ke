@@ -1,6 +1,6 @@
 import React from 'react';
 
-const FeaturesSection = () => {
+const FeaturesSection: React.FC = () => {
   return (
     <div className="relative overflow-hidden">
       {/* Curved Background Container */}

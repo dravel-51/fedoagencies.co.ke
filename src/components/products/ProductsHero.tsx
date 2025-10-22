@@ -2,12 +2,13 @@
 
 import { useState } from 'react'
 import { Search, Filter } from 'lucide-react'
+import { SelectOption } from '@/types'
 
 export default function ProductsHero() {
-  const [searchTerm, setSearchTerm] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('all')
+  const [searchTerm, setSearchTerm] = useState<string>('')
+  const [selectedCategory, setSelectedCategory] = useState<string>('all')
 
-  const categories = [
+  const categories: SelectOption[] = [
     { value: 'all', label: 'All Products' },
     { value: 'insecticides', label: 'Insecticides' },
     { value: 'fungicides', label: 'Fungicides' },
@@ -15,6 +16,20 @@ export default function ProductsHero() {
     { value: 'fertilizers', label: 'Fertilizers' },
     { value: 'equipment', label: 'Equipment' }
   ]
+
+  const quickFilters: string[] = ['Organic', 'Systemic', 'Contact', 'Biological', 'Pre-emergent']
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    setSearchTerm(e.target.value)
+  }
+
+  const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>): void => {
+    setSelectedCategory(e.target.value)
+  }
+
+  const handleQuickFilter = (filter: string): void => {
+    setSearchTerm(filter)
+  }
 
   return (
     <section className="py-16 bg-gradient-to-br from-green-600 to-emerald-700 text-white">
@@ -40,7 +55,7 @@ export default function ProductsHero() {
                   type="text"
                   placeholder="Search products by name, active ingredient, or target pest..."
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={handleSearchChange}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-900"
                 />
               </div>
@@ -50,7 +65,7 @@ export default function ProductsHero() {
                 <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <select
                   value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  onChange={handleCategoryChange}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-900 appearance-none"
                 >
                   {categories.map((category) => (
@@ -65,9 +80,10 @@ export default function ProductsHero() {
             {/* Quick Filter Tags */}
             <div className="mt-4 flex flex-wrap gap-2">
               <span className="text-sm text-gray-600 mr-2">Quick filters:</span>
-              {['Organic', 'Systemic', 'Contact', 'Biological', 'Pre-emergent'].map((tag) => (
+              {quickFilters.map((tag) => (
                 <button
                   key={tag}
+                  onClick={() => handleQuickFilter(tag)}
                   className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-green-100 hover:text-green-700 transition-colors"
                 >
                   {tag}

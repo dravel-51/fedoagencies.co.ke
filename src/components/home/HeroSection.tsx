@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight, Star, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { HeroSectionProps, StatisticItem } from '@/types/components'
 
 // Wavy Border SVG Components
 const LeftWavyBorder = () => (
@@ -64,22 +65,16 @@ const DecorativeElements = () => (
 )
 
 // Statistics Bar Component
-const StatisticsBar = () => (
+const StatisticsBar = ({ statistics }: { statistics: StatisticItem[] }) => (
   <div className="bg-white py-8 px-6 lg:px-16">
     <div className="max-w-7xl mx-auto">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-        <div className="space-y-2">
-          <div className="text-3xl lg:text-4xl font-bold text-gray-900">5,000+</div>
-          <div className="text-gray-600 font-medium">Satisfied Farmers</div>
-        </div>
-        <div className="space-y-2">
-          <div className="text-3xl lg:text-4xl font-bold text-gray-900">10+</div>
-          <div className="text-gray-600 font-medium">Premium Products</div>
-        </div>
-        <div className="space-y-2">
-          <div className="text-3xl lg:text-4xl font-bold text-gray-900">26+</div>
-          <div className="text-gray-600 font-medium">Years of Excellence</div>
-        </div>
+        {statistics.map((stat, index) => (
+          <div key={index} className="space-y-2">
+            <div className="text-3xl lg:text-4xl font-bold text-gray-900">{stat.value}</div>
+            <div className="text-gray-600 font-medium">{stat.label}</div>
+          </div>
+        ))}
       </div>
     </div>
   </div>
@@ -147,15 +142,7 @@ const ImageGrid = () => {
   )
 }
 
-interface HeroSectionProps {
-  eyebrowText?: string
-  mainHeading?: string
-  descriptionText?: string
-  buttonText?: string
-  buttonLink?: string
-  primaryColor?: string
-  accentColor?: string
-}
+// Interface is imported from @/types/components
 
 const HeroSection = ({
   eyebrowText = "Agricultural Excellence Since 1985",
@@ -163,10 +150,18 @@ const HeroSection = ({
   descriptionText = "Fedo Agency provides comprehensive agricultural solutions, from high-quality herbicides and pesticides to expert farming consultation. We're committed to enhancing crop yields and supporting sustainable farming practices across Kenya.",
   buttonText = "Explore Products",
   buttonLink = "/products",
+  secondaryButtonText = "Contact Us",
+  secondaryButtonLink = "/contact",
   primaryColor = "#1a4d3e",
-  accentColor = "#f59e0b"
+  accentColor = "#f59e0b",
+  showStatistics = true,
+  statistics = [
+    { value: "5,000+", label: "Satisfied Farmers" },
+    { value: "10+", label: "Premium Products" },
+    { value: "26+", label: "Years of Excellence" }
+  ]
 }: HeroSectionProps) => {
-  const [isHovered, setIsHovered] = useState(false)
+  const [isHovered, setIsHovered] = useState<boolean>(false)
 
   return (
     <>
@@ -210,10 +205,10 @@ const HeroSection = ({
                 </Link>
                 
                 <Link 
-                  href="/contact"
+                  href={secondaryButtonLink}
                   className="inline-flex items-center justify-center space-x-3 px-8 py-4 rounded-lg font-semibold text-gray-700 bg-white border-2 border-gray-200 hover:border-gray-300 transition-all duration-300 hover:shadow-md"
                 >
-                  <span className="text-lg">Contact Us</span>
+                  <span className="text-lg">{secondaryButtonText}</span>
                 </Link>
               </div>
             </div>
@@ -227,7 +222,7 @@ const HeroSection = ({
       </section>
 
       {/* Statistics Bar */}
-      <StatisticsBar />
+      {showStatistics && <StatisticsBar statistics={statistics} />}
     </>
   )
 }

@@ -3,27 +3,28 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { Phone, Mail, MapPin, Facebook, Twitter, Linkedin, Instagram, ArrowUp } from 'lucide-react'
+import { NavigationItem } from '@/types/components'
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear()
+  const currentYear: number = new Date().getFullYear()
 
-  const siteMapLinks = [
-    { name: 'Homepage', href: '/' },
-    { name: 'Products', href: '/products' },
-    { name: 'Solutions', href: '/solutions' },
-    { name: 'Resources & News', href: '/resources' },
-    { name: 'About Us', href: '/about' },
-    { name: 'Contact Us', href: '/contact' },
-    { name: 'Portal', href: '/portal' },
+  const siteMapLinks: NavigationItem[] = [
+    { label: 'Homepage', href: '/' },
+    { label: 'Products', href: '/products' },
+    { label: 'Solutions', href: '/solutions' },
+    { label: 'Resources & News', href: '/resources' },
+    { label: 'About Us', href: '/about' },
+    { label: 'Contact Us', href: '/contact' },
+    { label: 'Portal', href: '/portal' },
   ]
 
-  const legalLinks = [
-    { name: 'Privacy Policy', href: '/privacy' },
-    { name: 'Terms of Services', href: '/terms' },
-    { name: 'Lawyer\'s Corners', href: '/legal' },
+  const legalLinks: NavigationItem[] = [
+    { label: 'Privacy Policy', href: '/privacy' },
+    { label: 'Terms of Services', href: '/terms' },
+    { label: 'Lawyer\'s Corners', href: '/legal' },
   ]
 
-  const scrollToTop = () => {
+  const scrollToTop = (): void => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -77,12 +78,12 @@ const Footer = () => {
               <h4 className="font-semibold mb-6 text-white">Site Map</h4>
               <ul className="space-y-3">
                 {siteMapLinks.map((link) => (
-                  <li key={link.name}>
+                  <li key={link.label}>
                     <Link 
                       href={link.href}
                       className="text-gray-300 hover:text-white transition-colors duration-200 text-sm"
                     >
-                      {link.name}
+                      {link.label}
                     </Link>
                   </li>
                 ))}
@@ -94,12 +95,12 @@ const Footer = () => {
               <h4 className="font-semibold mb-6 text-white">Legal</h4>
               <ul className="space-y-3">
                 {legalLinks.map((link) => (
-                  <li key={link.name}>
+                  <li key={link.label}>
                     <Link 
                       href={link.href}
                       className="text-gray-300 hover:text-white transition-colors duration-200 text-sm"
                     >
-                      {link.name}
+                      {link.label}
                     </Link>
                   </li>
                 ))}
@@ -125,7 +126,7 @@ const Footer = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="text-center">
             <div className="text-gray-300 text-sm">
-              Copyright © 2024, Fedo Agencies Limited. All Rights Reserved.
+              Copyright © {currentYear}, Fedo Agencies Limited. All Rights Reserved.
             </div>
           </div>
         </div>

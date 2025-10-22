@@ -1,20 +1,43 @@
 'use client'
 
 import { useState } from 'react'
-import { Download, FileText, Image, Video, Calendar, Eye, Star } from 'lucide-react'
+import { Download, FileText, Image, Video, Calendar, Eye, Star, LucideIcon } from 'lucide-react'
+import { SelectOption } from '@/types'
+
+interface DownloadCategory extends SelectOption {
+  id: string;
+  name: string;
+  count: number;
+}
+
+interface DownloadItem {
+  id: number;
+  title: string;
+  category: string;
+  type: string;
+  size: string;
+  pages?: number;
+  duration?: string;
+  downloads: number;
+  rating: number;
+  description: string;
+  date: string;
+  featured?: boolean;
+  icon: LucideIcon;
+}
 
 export default function DownloadsSection() {
-  const [selectedCategory, setSelectedCategory] = useState('all')
+  const [selectedCategory, setSelectedCategory] = useState<string>('all')
 
-  const categories = [
-    { id: 'all', name: 'All Downloads', count: 45 },
-    { id: 'catalogs', name: 'Product Catalogs', count: 12 },
-    { id: 'manuals', name: 'Application Manuals', count: 15 },
-    { id: 'guides', name: 'Quick Reference Guides', count: 10 },
-    { id: 'videos', name: 'Training Videos', count: 8 }
+  const categories: DownloadCategory[] = [
+    { id: 'all', name: 'All Downloads', count: 45, value: 'all', label: 'All Downloads' },
+    { id: 'catalogs', name: 'Product Catalogs', count: 12, value: 'catalogs', label: 'Product Catalogs' },
+    { id: 'manuals', name: 'Application Manuals', count: 15, value: 'manuals', label: 'Application Manuals' },
+    { id: 'guides', name: 'Quick Reference Guides', count: 10, value: 'guides', label: 'Quick Reference Guides' },
+    { id: 'videos', name: 'Training Videos', count: 8, value: 'videos', label: 'Training Videos' }
   ]
 
-  const downloads = [
+  const downloads: DownloadItem[] = [
     {
       id: 1,
       title: 'Complete Product Catalog 2024',
@@ -122,13 +145,13 @@ export default function DownloadsSection() {
     }
   ]
 
-  const filteredDownloads = selectedCategory === 'all' 
+  const filteredDownloads: DownloadItem[] = selectedCategory === 'all' 
     ? downloads 
     : downloads.filter(download => download.category === selectedCategory)
 
-  const featuredDownload = downloads.find(download => download.featured)
+  const featuredDownload: DownloadItem | undefined = downloads.find(download => download.featured)
 
-  const getFileIcon = (type: string) => {
+  const getFileIcon = (type: string): LucideIcon => {
     switch (type) {
       case 'PDF': return FileText
       case 'MP4': return Video
@@ -136,6 +159,20 @@ export default function DownloadsSection() {
       case 'PNG': return Image
       default: return FileText
     }
+  }
+
+  const handleCategoryChange = (categoryId: string): void => {
+    setSelectedCategory(categoryId)
+  }
+
+  const handleDownload = (downloadId: number): void => {
+    // Handle download logic here
+    console.log(`Downloading item with ID: ${downloadId}`)
+  }
+
+  const handlePreview = (downloadId: number): void => {
+    // Handle preview logic here
+    console.log(`Previewing item with ID: ${downloadId}`)
   }
 
   return (
@@ -168,7 +205,9 @@ export default function DownloadsSection() {
                     <div className="text-blue-200">File Size</div>
                   </div>
                   <div>
-                    <div className="text-2xl font-bold">{featuredDownload.pages} pages</div>
+                    <div className="text-2xl font-bold">
+                      {featuredDownload.pages ? `${featuredDownload.pages} pages` : featuredDownload.duration}
+                    </div>
                     <div className="text-blue-200">Content</div>
                   </div>
                   <div>
@@ -181,11 +220,17 @@ export default function DownloadsSection() {
                   </div>
                 </div>
                 <div className="flex gap-4">
-                  <button className="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors inline-flex items-center">
+                  <button 
+                    onClick={() => handleDownload(featuredDownload.id)}
+                    className="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors inline-flex items-center"
+                  >
                     <Download className="h-5 w-5 mr-2" />
                     Download Now
                   </button>
-                  <button className="border border-white/30 text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors inline-flex items-center">
+                  <button 
+                    onClick={() => handlePreview(featuredDownload.id)}
+                    className="border border-white/30 text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors inline-flex items-center"
+                  >
                     <Eye className="h-5 w-5 mr-2" />
                     Preview
                   </button>
@@ -193,9 +238,11 @@ export default function DownloadsSection() {
               </div>
               <div className="lg:text-right">
                 <div className="bg-white/10 backdrop-blur-sm rounded-xl p-8 text-center">
-                  <FileText className="h-24 w-24 text-white/80 mx-auto mb-4" />
+                  <featuredDownload.icon className="h-24 w-24 text-white/80 mx-auto mb-4" />
                   <div className="text-lg font-semibold">{featuredDownload.type} Document</div>
-                  <div className="text-blue-200">{featuredDownload.pages} pages • {featuredDownload.size}</div>
+                  <div className="text-blue-200">
+                    {featuredDownload.pages ? `${featuredDownload.pages} pages` : featuredDownload.duration} • {featuredDownload.size}
+                  </div>
                 </div>
               </div>
             </div>
@@ -203,12 +250,12 @@ export default function DownloadsSection() {
         )}
 
         {/* Category Filter */}
-        <div className="flex flex-wrap gap-4 mb-8">
+        <div className="flex flex-wrap gap-2 mb-8 justify-center">
           {categories.map((category) => (
             <button
               key={category.id}
-              onClick={() => setSelectedCategory(category.id)}
-              className={`px-6 py-3 rounded-lg font-medium transition-colors ${
+              onClick={() => handleCategoryChange(category.id)}
+              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 selectedCategory === category.id
                   ? 'bg-blue-600 text-white'
                   : 'bg-white text-gray-700 hover:bg-gray-100'
@@ -221,78 +268,69 @@ export default function DownloadsSection() {
 
         {/* Downloads Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredDownloads.filter(download => !download.featured).map((download) => {
-            const IconComponent = getFileIcon(download.type)
+          {filteredDownloads.map((download) => {
+            const IconComponent = download.icon
             return (
-              <div key={download.id} className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+              <div key={download.id} className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center">
-                    <div className="p-3 bg-blue-100 rounded-lg mr-4">
+                    <div className="bg-blue-100 p-3 rounded-lg mr-4">
                       <IconComponent className="h-6 w-6 text-blue-600" />
                     </div>
                     <div>
-                      <div className="text-sm font-medium text-blue-600">{download.type}</div>
-                      <div className="text-sm text-gray-500">{download.size}</div>
+                      <div className="text-sm text-gray-500">{download.type}</div>
+                      <div className="text-sm font-medium text-gray-900">{download.size}</div>
                     </div>
                   </div>
                   <div className="flex items-center text-yellow-500">
-                    <Star className="h-4 w-4 fill-current" />
-                    <span className="text-sm font-medium ml-1">{download.rating}</span>
+                    <Star className="h-4 w-4 fill-current mr-1" />
+                    <span className="text-sm font-medium text-gray-700">{download.rating}</span>
                   </div>
                 </div>
 
-                <h3 className="text-lg font-bold text-gray-900 mb-3">{download.title}</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">{download.title}</h3>
                 <p className="text-gray-600 text-sm mb-4 line-clamp-3">{download.description}</p>
 
-                <div className="flex items-center justify-between mb-4">
-                  <div className="text-sm text-gray-500">
-                    {download.pages && `${download.pages} pages`}
-                    {download.duration && download.duration}
-                  </div>
-                  <div className="text-sm text-gray-500">
-                    {download.downloads.toLocaleString()} downloads
-                  </div>
+                <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
+                  <span>{download.downloads.toLocaleString()} downloads</span>
+                  <span>{new Date(download.date).toLocaleDateString()}</span>
                 </div>
 
                 <div className="flex gap-2">
-                  <button className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium inline-flex items-center justify-center">
+                  <button 
+                    onClick={() => handleDownload(download.id)}
+                    className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors inline-flex items-center justify-center"
+                  >
                     <Download className="h-4 w-4 mr-2" />
                     Download
                   </button>
-                  <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                  <button 
+                    onClick={() => handlePreview(download.id)}
+                    className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  >
                     <Eye className="h-4 w-4" />
                   </button>
-                </div>
-
-                <div className="mt-3 text-xs text-gray-500">
-                  Updated: {new Date(download.date).toLocaleDateString()}
                 </div>
               </div>
             )
           })}
         </div>
 
-        {/* Download Stats */}
-        <div className="mt-16 bg-white rounded-2xl p-8">
-          <h3 className="text-2xl font-bold text-center text-gray-900 mb-8">Download Statistics</h3>
-          <div className="grid md:grid-cols-4 gap-8 text-center">
-            <div>
-              <div className="text-3xl font-bold text-blue-600 mb-2">45+</div>
-              <div className="text-gray-600">Total Resources</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-green-600 mb-2">25,000+</div>
-              <div className="text-gray-600">Total Downloads</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-purple-600 mb-2">4.7/5</div>
-              <div className="text-gray-600">Average Rating</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-orange-600 mb-2">Weekly</div>
-              <div className="text-gray-600">New Updates</div>
-            </div>
+        {filteredDownloads.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-gray-500 text-lg">No downloads found in this category.</p>
           </div>
+        )}
+
+        {/* Call to Action */}
+        <div className="mt-16 bg-green-600 rounded-2xl p-8 text-white text-center">
+          <h3 className="text-2xl font-bold mb-4">Need Something Specific?</h3>
+          <p className="text-green-100 mb-6 max-w-2xl mx-auto">
+            Can&apos;t find what you&apos;re looking for? Our technical team can create custom guides and materials tailored to your specific needs.
+          </p>
+          <button className="bg-white text-green-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+            Request Custom Material
+          </button>
         </div>
       </div>
     </section>
